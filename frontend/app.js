@@ -14,9 +14,30 @@ function render() {
     .join("");
 }
 
+function drawChart() {
+  const labels = ["Low", "Medium", "High"];
+  const counts = labels.map((l) => customers.filter((c) => c.category === l).length);
+  new Chart(document.getElementById("chart"), {
+    type: "bar",
+    data: { labels, datasets: [{ label: "Customers", data: counts }] },
+  });
+}
+
 document.getElementById("search").addEventListener("input", render);
 document.getElementById("filter").addEventListener("change", render);
 
+document.querySelectorAll("th[data-key]").forEach((th) => {
+  th.addEventListener("click", () => {
+    const key = th.dataset.key;
+    customers.sort((a, b) => b[key] - a[key]); // highest first
+    render();
+  });
+});
+
 fetch("/api/customers")
   .then((res) => res.json())
-  .then((data) => { customers = data; render(); });
+  .then((data) => { customers = data; render(); drawChart(); })
+  .catch(() => {
+    document.getElementById("rows").innerHTML =
+      '<tr><td colspan="5">Could not load customers.</td></tr>';
+  });

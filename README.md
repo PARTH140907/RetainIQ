@@ -28,3 +28,6 @@ Model Brier score: 0.219. Test inactive rate: 39.3%.
 - Large spenders can rank high despite low risk
 - Identical transaction rows are kept as real purchases
 - The dashboard shows a historical snapshot, not live data
+
+## Dashboard
+![RetainIQ dashboard](docs/dashboard.png)

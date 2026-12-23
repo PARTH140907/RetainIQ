@@ -1,21 +1,26 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RetainIQ</title>
 <style>
-  body { font-family: system-ui; max-width: 800px; margin: 2rem auto; }
+  body { font-family: system-ui; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
   table { width: 100%; border-collapse: collapse; }
   th, td { padding: 8px; border-bottom: 1px solid #ddd; text-align: left; }
+  th[data-key] { cursor: pointer; }
 </style>
 <h1>RetainIQ</h1>
 <p>Scored as of 1 September 2011</p>
+<canvas id="chart" height="80"></canvas>
 <input id="search" placeholder="Customer ID">
 <select id="filter">
   <option value="">All risks</option>
   <option>High</option><option>Medium</option><option>Low</option>
 </select>
 <table>
-  <thead><tr><th>Customer</th><th>Risk</th><th>Category</th>
-    <th>Net spend (180 days)</th><th>Priority</th></tr></thead>
+  <thead><tr><th data-key="Customer ID">Customer</th><th data-key="probability">Risk</th>
+    <th>Category</th><th data-key="monetary">Net spend (180 days)</th>
+    <th data-key="priority">Priority</th></tr></thead>
   <tbody id="rows"></tbody>
 </table>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="app.js"></script>
