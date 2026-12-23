@@ -28,5 +28,8 @@ app.post("/api/predict", async (req, res) => {
   }
 });
 
-
+const path = require("path");
+app.use(express.static(path.join(__dirname, "../frontend")));
+app.get("/api/customers", (req, res) =>
+  res.sendFile(path.join(__dirname, "customers.json")));
 app.listen(3000, () => console.log("Backend on http://localhost:3000"));
