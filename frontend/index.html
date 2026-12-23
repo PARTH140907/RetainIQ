@@ -1,26 +1,85 @@
 <!DOCTYPE html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RetainIQ</title>
 <style>
-  body { font-family: system-ui; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+  :root { --white: #e7e7e7; --slate: #b9dff9; --teal: #2b6777; --ink: #1e414d; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; color: var(--ink); background: var(--white); }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+  header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+           background: var(#aac1b2); padding: 8px 0 16px; border-bottom: 3px solid var(--teal); }
+  h1 { margin: 0 0 4px; color: var(--teal); }
+  h2 { margin: 0 0 8px; font-size: 1.05rem; color: var(--teal); }
+  header p { margin: 0; color: var(--teal); }
+  button, input, select { font: inherit; padding: 8px 14px; border-radius: 8px;
+                          border: 1px solid var(--slate); background: var(--white); color: var(--ink); }
+  button { cursor: pointer; color: var(--teal); font-weight: 600; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 16px 0; }
+  .card { background: var(--white); border: 1px solid var(--slate); border-radius: 14px;
+          box-shadow: 0 2px 8px rgba(43, 103, 119, .08); }
+  .stat { padding: 16px 20px; border-left: 6px solid var(--teal); }
+  .stat span { color: var(--teal); }
+  .stat strong { display: block; font-size: 1.8rem; }
+  .chart { padding: 20px; margin-bottom: 16px; }
+  .chart div { height: 260px; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; padding: 16px; }
+  .scroll { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; }
-  th, td { padding: 8px; border-bottom: 1px solid #ddd; text-align: left; }
+  th, td { padding: 11px 16px; text-align: left; border-bottom: 1px solid #e3ecf2; white-space: nowrap; }
+  th { background: var(--slate); color: var(--ink); }
   th[data-key] { cursor: pointer; }
+  th[data-key]::after { content: " ↕"; color: var(--teal); }
+  tbody tr:hover { background: #a0c2de; }
+  .pill { padding: 3px 10px; border-radius: 99px; font-size: .85rem; font-weight: 600; }
+  .Low { background: #d9f2e5; color: #17683f; }
+  .Medium { background: #fdeecb; color: #805300; }
+  .High { background: #f9dcda; color: #9c2a22; }
 </style>
-<h1>RetainIQ</h1>
-<p>Scored as of 1 September 2011</p>
-<canvas id="chart" height="80"></canvas>
-<input id="search" placeholder="Customer ID">
-<select id="filter">
-  <option value="">All risks</option>
-  <option>High</option><option>Medium</option><option>Low</option>
-</select>
-<table>
-  <thead><tr><th data-key="Customer ID">Customer</th><th data-key="probability">Risk</th>
-    <th>Category</th><th data-key="monetary">Net spend (180 days)</th>
-    <th data-key="priority">Priority</th></tr></thead>
-  <tbody id="rows"></tbody>
-</table>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>RetainIQ</h1>
+      <p>Scored as of 1 September 2011 · historical snapshot</p>
+    </div>
+    <button id="export">Export CSV</button>
+  </header>
+
+  <section class="stats">
+    <div class="card stat"><span>Total customers</span><strong id="total">–</strong></div>
+    <div class="card stat"><span>Average risk</span><strong id="avg">–</strong></div>
+    <div class="card stat"><span>Net spend (180 days)</span><strong id="spend">–</strong></div>
+    <div class="card stat"><span>High-risk customers</span><strong id="high">–</strong></div>
+  </section>
+
+  <section class="card chart">
+    <h2>Customer risk distribution</h2>
+    <div><canvas id="chart"></canvas></div>
+  </section>
+
+  <section class="card">
+    <div class="controls">
+      <input id="search" placeholder="Customer ID" aria-label="Search by customer ID">
+      <select id="filter" aria-label="Filter by risk">
+        <option value="">All risks</option>
+        <option>High</option><option>Medium</option><option>Low</option>
+      </select>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th data-key="Customer ID">Customer</th><th data-key="probability">Risk</th>
+          <th>Category</th><th data-key="monetary">Net spend (180 days)</th>
+          <th data-key="priority">Priority</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="app.js"></script>
+</body>
+</html>
