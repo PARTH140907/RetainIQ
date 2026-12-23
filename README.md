@@ -64,3 +64,21 @@ flowchart LR
   J --> N
   M --> F
 ```
+
+## Run locally
+From the project folder, with Python 3.14 and Node.js installed:
+
+```bash
+python3.14 -m pip install -r requirements.txt
+python3.14 -m uvicorn ml_api.main:app
+```
+
+In a second terminal:
+
+```bash
+cd backend
+npm install
+node server.js
+```
+
+Then open http://localhost:3000.
