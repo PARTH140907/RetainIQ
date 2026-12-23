@@ -31,3 +31,11 @@ Model Brier score: 0.219. Test inactive rate: 39.3%.
 
 ## Dashboard
 ![RetainIQ dashboard](docs/dashboard.png)
+
+### Precision and recall at the risk cut-offs (test set)
+| Cut-off | Flagged | True positives | False positives | False negatives | True negatives | Precision | Recall |
+|---|---|---|---|---|---|---|---|
+| 0.4 | 1982 | 989 | 993 | 99 | 687 | 0.499 | 0.909 |
+| 0.7 | 794 | 477 | 317 | 611 | 1363 | 0.601 | 0.438 |
+
+High-risk customers (predicted 70% or more) became inactive 60% of the time, so the model overstates risk on this period.
