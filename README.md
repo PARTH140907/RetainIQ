@@ -39,3 +39,5 @@ Model Brier score: 0.219. Test inactive rate: 39.3%.
 | 0.7 | 794 | 477 | 317 | 611 | 1363 | 0.601 | 0.438 |
 
 High-risk customers (predicted 70% or more) became inactive 60% of the time, so the model overstates risk on this period.
+**Live demo:** https://retainiq-fnqn.onrender.com
+(free hosting: the first load can take about a minute)
