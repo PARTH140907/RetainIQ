@@ -104,6 +104,7 @@ byId("login").addEventListener("submit", async (event) => {
   byId("login").hidden = true;
   byId("app").hidden = false;
   await load();
+  await loadModel();
   await loadSegments();
 });
 
@@ -129,3 +130,32 @@ byId("export").addEventListener("click", async () => {
   link.click();
   URL.revokeObjectURL(link.href);
 });
+
+async function loadModel() {
+  const res = await fetch("/api/v2/model",
+    { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) {
+    byId("message").textContent = `Model details failed (${res.status})`;
+    return;
+  }
+  const model = await res.json();
+
+  byId("model-info").textContent = `Version ${model.version}, ${model.algorithm}, ` +
+    `tested on ${model.test_prediction_date}`;
+
+  const labels = { pr_auc: "PR-AUC", roc_auc: "ROC-AUC",
+    precision_at_10: "Precision in top 10%", recall_at_10: "Recall in top 10%",
+    brier: "Brier score (lower is better)" };
+  byId("metrics").replaceChildren(...Object.entries(labels).map(([key, label]) => {
+    const row = document.createElement("tr");
+    row.insertCell().textContent = label;
+    row.insertCell().textContent = model.test_metrics[key].toFixed(3);
+    return row;
+  }));
+
+  byId("limitations").replaceChildren(...model.limitations.map((text) => {
+    const item = document.createElement("li");
+    item.textContent = text;
+    return item;
+  }));
+}

@@ -1,3 +1,4 @@
+const path = require("path");
 const express = require("express");
 const { Pool } = require("pg");
 
@@ -85,5 +86,8 @@ router.get("/segments", async (req, res) => {
     res.status(503).json({ error: "Database unavailable" });
   }
 });
-
+// Saved by train_final.py, so the page shows the real test results
+router.get("/model", (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "models", "v2.0", "metadata.json"));
+});
 module.exports = router;
