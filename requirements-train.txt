@@ -1,2 +1,4 @@
 xgboost
 shap
+psycopg[binary]
+psycopg[binary]
