@@ -9,3 +9,8 @@
 - Mean Precision@10%: recency 0.7583, Logistic 0.8114, Forest(8) 0.7934, XGBoost(8) 0.7999
 - No consistent winner over Logistic Regression, so it stays
 - Rule for tuning: XGBoost must gain 0.01+ PR-AUC and win all 3 folds
+
+## Phase 10: monitoring (24 Dec 2026)
+- PSI against training data below 0.1 for all features (max 0.033)
+- Predicted minus actual: June +3.7 points, September +13.5 points
+- Input drift checks did not reveal this; outcome checks are needed
