@@ -30,8 +30,8 @@ app.post("/api/predict", async (req, res) => {
 
 const path = require("path");
 app.use(express.static(path.join(__dirname, "../frontend")));
-app.get("/api/customers", (req, res) =>
-  res.sendFile(path.join(__dirname, "customers.json")));
+// Old V2 address, kept so bookmarks still work
+app.get("/v2.html", (req, res) => res.redirect("/"));
 const auth = require("./auth");
 app.use("/api/v2", auth.router);
 app.use("/api/v2", auth.requireAuth, require("./customers_v2"));
