@@ -1,0 +1,6 @@
+.git
+.env
+data
+notebooks
+**/node_modules
+**/__pycache__

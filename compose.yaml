@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: retainiq
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro
+      - ./db/users.sql:/docker-entrypoint-initdb.d/2-users.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "retainiq"]
+      interval: 3s
+      retries: 20
+
+  ml:
+    build:
+      context: .
+      dockerfile: docker/ml.Dockerfile
+
+  loader:
+    build:
+      context: .
+      dockerfile: docker/loader.Dockerfile
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/retainiq
+    volumes:
+      - ./data/processed:/app/data/processed:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/retainiq
+      JWT_SECRET: ${JWT_SECRET:?missing in .env}
+      ML_URL: http://ml:8000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      ml:
+        condition: service_started
+      loader:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
