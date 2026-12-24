@@ -9,4 +9,6 @@ result = group_effects(values, features)
 print(reasons(result.iloc[0]))
 
 assert abs(result.iloc[0].sum() - sum(values[0])) < 1e-9   # nothing lost
+assert abs(result.loc[0, "How much they spend"] - 1.22) < 1e-9
+assert abs(result.loc[0, "How often they buy"] - 0.68) < 1e-9
 print("PASS")
