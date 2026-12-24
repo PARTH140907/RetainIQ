@@ -27,9 +27,19 @@ function showLogin(text) {
   byId("message").textContent = text;
 }
 
-async function load() {
-  const query = new URLSearchParams({ page, limit: LIMIT });
+// The filters chosen on screen, shared by the table and the export
+function filterQuery() {
+  const query = new URLSearchParams();
   if (byId("category").value) query.set("category", byId("category").value);
+  const id = byId("search").value.trim();
+  if (id) query.set("id", id);
+  return query;
+}
+
+async function load() {
+  const query = filterQuery();
+  query.set("page", page);
+  query.set("limit", LIMIT);
 
   const res = await fetch(`/api/v2/customers?${query}`,
     { headers: { Authorization: `Bearer ${token}` } });
@@ -37,8 +47,8 @@ async function load() {
   const data = await res.json();
   if (!res.ok) { byId("message").textContent = data.error; return; }
 
-   byId("profile").replaceChildren();
-   byId("rows").replaceChildren(...data.customers.map((c) => {
+  byId("profile").replaceChildren();
+  byId("rows").replaceChildren(...data.customers.map((c) => {
     const row = document.createElement("tr");
     const cells = [c.customer_id, `${(c.probability * 100).toFixed(1)}%`,
       money(c.monetary), c.segment, c.action];
@@ -52,6 +62,7 @@ async function load() {
     row.cells[0].replaceChildren(button);
     return row;
   }));
+
   const pages = Math.max(1, Math.ceil(data.total / LIMIT));
   byId("info").textContent = `Page ${page} of ${pages} (${data.total} customers)`;
   byId("prev").disabled = page <= 1;
@@ -81,3 +92,22 @@ byId("login").addEventListener("submit", async (event) => {
 byId("category").addEventListener("change", () => { page = 1; load(); });
 byId("prev").addEventListener("click", () => { page -= 1; load(); });
 byId("next").addEventListener("click", () => { page += 1; load(); });
+
+function search() { page = 1; load(); }
+byId("find").addEventListener("click", search);
+byId("search").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") search();
+});
+
+byId("export").addEventListener("click", async () => {
+  const res = await fetch(`/api/v2/export?${filterQuery()}`,
+    { headers: { Authorization: `Bearer ${token}` } });
+  if (res.status === 401) return showLogin("Please log in again.");
+  if (!res.ok) { byId("message").textContent = (await res.json()).error; return; }
+
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(await res.blob());
+  link.download = "retainiq_v2.csv";
+  link.click();
+  URL.revokeObjectURL(link.href);
+});
