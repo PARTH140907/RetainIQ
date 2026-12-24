@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RetainIQ V2</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 1000px; margin: 24px auto; padding: 0 16px; }
+  input, select, button { font: inherit; padding: 8px; margin: 0 8px 8px 0; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 8px; text-align: left; border-bottom: 1px solid #ddd; }
+</style>
+</head>
+<body>
+<h1>RetainIQ V2</h1>
+<form id="login">
+  <input id="email" type="email" placeholder="Email" required>
+  <input id="password" type="password" placeholder="Password" required>
+  <button>Log in</button>
+</form>
+<p id="message" role="status"></p>
+<section id="app" hidden>
+  <div id="profile" role="status"></div>
+  <select id="category" aria-label="Filter by risk">
+    <option value="">All risks</option>
+    <option>High</option><option>Medium</option><option>Low</option>
+  </select>
+  <button id="prev">Previous</button>
+  <button id="next">Next</button>
+  <span id="info"></span>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Customer</th><th>Risk</th><th>Spend (180 days)</th>
+        <th>Segment</th><th>Suggested action</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</section>
+<script src="v2.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+const byId = (id) => document.getElementById(id);
+const LIMIT = 20;
+let token = null;   // kept in memory only: a page refresh logs you out
+let page = 1;
+
+const money = (n) => "£" + n.toLocaleString("en-GB",
+  { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function showProfile(c) {
+  const add = (tag, text) => {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    byId("profile").append(element);
+  };
+  byId("profile").replaceChildren();
+  add("h2", `Customer ${c.customer_id}`);
+  add("p", `${c.action}. ${c.why}.`);
+  add("h3", "Main factors in the model's estimate");
+  for (const r of c.reasons) add("p", `${r.factor}: ${r.effect}`);
+  byId("profile").scrollIntoView();
+}
+
+function showLogin(text) {
+  token = null;
+  byId("app").hidden = true;
+  byId("login").hidden = false;
+  byId("message").textContent = text;
+}
+
+async function load() {
+  const query = new URLSearchParams({ page, limit: LIMIT });
+  if (byId("category").value) query.set("category", byId("category").value);
+
+  const res = await fetch(`/api/v2/customers?${query}`,
+    { headers: { Authorization: `Bearer ${token}` } });
+  if (res.status === 401) return showLogin("Please log in again.");
+  const data = await res.json();
+  if (!res.ok) { byId("message").textContent = data.error; return; }
+
+   byId("profile").replaceChildren();
+   byId("rows").replaceChildren(...data.customers.map((c) => {
+    const row = document.createElement("tr");
+    const cells = [c.customer_id, `${(c.probability * 100).toFixed(1)}%`,
+      money(c.monetary), c.segment, c.action];
+    for (const value of cells) {
+      row.insertCell().textContent = value;
+    }
+    // A real button, so the profile also opens from the keyboard
+    const button = document.createElement("button");
+    button.textContent = c.customer_id;
+    button.addEventListener("click", () => showProfile(c));
+    row.cells[0].replaceChildren(button);
+    return row;
+  }));
+  const pages = Math.max(1, Math.ceil(data.total / LIMIT));
+  byId("info").textContent = `Page ${page} of ${pages} (${data.total} customers)`;
+  byId("prev").disabled = page <= 1;
+  byId("next").disabled = page >= pages;
+  byId("message").textContent = "";
+}
+
+byId("login").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const res = await fetch("/api/v2/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: byId("email").value,
+                           password: byId("password").value }),
+  });
+  const data = await res.json();
+  if (!res.ok) { byId("message").textContent = data.error; return; }
+
+  token = data.token;
+  page = 1;
+  byId("password").value = "";
+  byId("login").hidden = true;
+  byId("app").hidden = false;
+  await load();
+});
+
+byId("category").addEventListener("change", () => { page = 1; load(); });
+byId("prev").addEventListener("click", () => { page -= 1; load(); });
+byId("next").addEventListener("click", () => { page += 1; load(); });
