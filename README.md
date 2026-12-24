@@ -82,3 +82,23 @@ node server.js
 ```
 
 Then open http://localhost:3000.
+
+
+## Run V2 with Docker
+Needs Docker Desktop. Create `.env` once (never commit it):
+
+```bash
+echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" > .env
+echo "JWT_SECRET=$(openssl rand -hex 32)" >> .env
+docker compose up --build -d
+```
+
+Create a login (password of 8+ characters):
+
+```bash
+printf "New password: "; read -rs APP_PASSWORD; echo; export APP_PASSWORD
+docker compose exec -e APP_PASSWORD web node create_user.js you@example.com
+unset APP_PASSWORD
+```
+
+Then open http://localhost:3000/v2.html.
