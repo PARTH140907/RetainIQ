@@ -90,4 +90,23 @@ router.get("/segments", async (req, res) => {
 router.get("/model", (req, res) => {
   res.sendFile(path.join(__dirname, "..", "models", "v2.0", "metadata.json"));
 });
+
+// One customer's predictions across all snapshot dates, oldest first
+router.get("/history", filters, async (req, res) => {
+  const id = req.filters[1];
+  if (id === null) return res.status(400).json({ error: "id is required" });
+  try {
+    const result = await pool.query(
+      `SELECT to_char(prediction_date, 'YYYY-MM-DD') AS date,
+              probability, category, monetary::float8 AS monetary
+       FROM predictions
+       WHERE customer_id = $1 AND model_version = '2.0'
+       ORDER BY prediction_date`, [id]);
+    res.json(result.rows);
+  } catch (error) {
+    console.error(error.message);
+    res.status(503).json({ error: "Database unavailable" });
+  }
+});
+
 module.exports = router;

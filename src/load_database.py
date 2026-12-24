@@ -1,15 +1,18 @@
 import json
 import os
+import sys
 from pathlib import Path
 import psycopg
 from psycopg.types.json import Jsonb
 
 ROOT = Path(__file__).resolve().parent.parent
 URL = os.environ.get("DATABASE_URL", "dbname=retainiq port=5433")
-PREDICTION_DATE = "2011-09-01"
+# Optional arguments: a scored JSON file and its prediction date
+SOURCE = sys.argv[1] if len(sys.argv) > 1 else ROOT / "backend" / "customers_v2.json"
+PREDICTION_DATE = sys.argv[2] if len(sys.argv) > 2 else "2011-09-01"
 
 meta = json.loads((ROOT / "models" / "v2.0" / "metadata.json").read_text())
-customers = json.loads((ROOT / "backend" / "customers_v2.json").read_text())
+customers = json.loads(Path(SOURCE).read_text())
 
 SQL = """
 INSERT INTO predictions

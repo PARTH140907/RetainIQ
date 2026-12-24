@@ -17,6 +17,28 @@ function showProfile(c) {
   add("h3", "Main factors in the model's estimate");
   for (const r of c.reasons) add("p", `${r.factor}: ${r.effect}`);
   byId("profile").scrollIntoView();
+  showHistory(c.customer_id);
+}
+
+async function showHistory(id) {
+  const heading = byId("profile").firstChild;
+  const res = await fetch(`/api/v2/history?id=${id}`,
+    { headers: { Authorization: `Bearer ${token}` } });
+  // Stop if another profile was opened while we were waiting
+  if (byId("profile").firstChild !== heading) return;
+
+  const add = (tag, text) => {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    byId("profile").append(element);
+  };
+  if (!res.ok) return add("p", `History failed (${res.status})`);
+
+  add("h3", "Prediction history");
+  for (const h of await res.json()) {
+    add("p", `${h.date}: risk ${(h.probability * 100).toFixed(1)}% ` +
+      `(${h.category}), spend ${money(h.monetary)}`);
+  }
 }
 
 function showLogin(text) {
