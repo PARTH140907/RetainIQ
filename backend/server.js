@@ -32,5 +32,8 @@ const path = require("path");
 app.use(express.static(path.join(__dirname, "../frontend")));
 app.get("/api/customers", (req, res) =>
   res.sendFile(path.join(__dirname, "customers.json")));
+const auth = require("./auth");
+app.use("/api/v2", auth.router);
+app.use("/api/v2", auth.requireAuth, require("./customers_v2"));
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Backend on port ${PORT}`));
