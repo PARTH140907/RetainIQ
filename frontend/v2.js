@@ -1,10 +1,9 @@
 const byId = (id) => document.getElementById(id);
 const LIMIT = 20;
-let token = null;   // kept in memory only: a page refresh logs you out
-let page = 1;
-
 const money = (n) => "£" + n.toLocaleString("en-GB",
   { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+let token = null;   // kept in memory only: a page refresh logs you out
+let page = 1;
 
 function showProfile(c) {
   const add = (tag, text) => {
@@ -53,6 +52,7 @@ async function load() {
     const cells = [c.customer_id, `${(c.probability * 100).toFixed(1)}%`,
       money(c.monetary), c.segment, c.action];
     for (const value of cells) {
+      // textContent never runs data as HTML
       row.insertCell().textContent = value;
     }
     // A real button, so the profile also opens from the keyboard
@@ -68,6 +68,23 @@ async function load() {
   byId("prev").disabled = page <= 1;
   byId("next").disabled = page >= pages;
   byId("message").textContent = "";
+}
+
+async function loadSegments() {
+  const res = await fetch("/api/v2/segments",
+    { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) {
+    byId("message").textContent = `Segments failed (${res.status})`;
+    return;
+  }
+
+  byId("segments").replaceChildren(...(await res.json()).map((s) => {
+    const row = document.createElement("tr");
+    const cells = [s.segment, s.customers,
+      `${(s.average_risk * 100).toFixed(1)}%`, s.high_risk, money(s.spend)];
+    for (const value of cells) row.insertCell().textContent = value;
+    return row;
+  }));
 }
 
 byId("login").addEventListener("submit", async (event) => {
@@ -87,6 +104,7 @@ byId("login").addEventListener("submit", async (event) => {
   byId("login").hidden = true;
   byId("app").hidden = false;
   await load();
+  await loadSegments();
 });
 
 byId("category").addEventListener("change", () => { page = 1; load(); });

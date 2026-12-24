@@ -67,4 +67,23 @@ router.get("/export", filters, async (req, res) => {
   }
 });
 
+router.get("/segments", async (req, res) => {
+  if (!pool) return res.status(503).json({ error: "Database not configured" });
+  try {
+    const result = await pool.query(
+      `SELECT segment,
+              count(*)::int AS customers,
+              avg(probability) AS average_risk,
+              count(*) FILTER (WHERE category = 'High')::int AS high_risk,
+              sum(monetary)::float8 AS spend
+       FROM predictions ${WHERE}
+       GROUP BY segment
+       ORDER BY spend DESC`, [null, null]);
+    res.json(result.rows);
+  } catch (error) {
+    console.error(error.message);
+    res.status(503).json({ error: "Database unavailable" });
+  }
+});
+
 module.exports = router;

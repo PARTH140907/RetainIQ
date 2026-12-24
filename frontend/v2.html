@@ -8,9 +8,9 @@
   body { font-family: system-ui, sans-serif; max-width: 1000px; margin: 24px auto; padding: 0 16px; }
   input, select, button { font: inherit; padding: 8px; margin: 0 8px 8px 0; }
   .scroll { overflow-x: auto; }
+  td button { margin: 0; padding: 2px 10px; }
   table { width: 100%; border-collapse: collapse; }
   th, td { padding: 8px; text-align: left; border-bottom: 1px solid #ddd; }
-  td button { margin: 0; padding: 2px 10px; }
 </style>
 </head>
 <body>
@@ -23,6 +23,15 @@
 <p id="message" role="status"></p>
 <section id="app" hidden>
   <div id="profile" role="status"></div>
+  <h2>Segments</h2>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Segment</th><th>Customers</th><th>Average risk</th>
+        <th>High risk</th><th>Spend (180 days)</th></tr></thead>
+      <tbody id="segments"></tbody>
+    </table>
+  </div>
+  <h2>Customers</h2>
   <select id="category" aria-label="Filter by risk">
     <option value="">All risks</option>
     <option>High</option><option>Medium</option><option>Low</option>
